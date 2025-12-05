@@ -21,7 +21,20 @@ def convert_docx_to_pdf(input_path: str, output_path: str):
     """
     all platforms using docx2pdf to convert word to pdf
     """
-    convert(input_path, output_path)
+
+    try:
+        convert(input_path, output_path)
+    except Exception as e:
+
+        msg = (
+            "An error occurred during conversion. This often happens if "
+            "Microsoft Word is not installed on the system or docx2pdf "
+            "could not access it.\n\n"
+            f"Original error: {e}"
+        )
+        raise RuntimeError(msg)
+
+
 
 
 class WordToPdfApp:
@@ -215,13 +228,25 @@ class WordToPdfApp:
             base_name = os.path.splitext(os.path.basename(input_path))[0]
             output_path = os.path.join(output_dir, base_name + ".pdf")
 
+            # if outpath none skio
+            if not output_path:
+                errors.append(f"{input_path} -> outpath invalid.")
+                continue
+
             try:
                 convert_docx_to_pdf(input_path, output_path)
                 success += 1
                 self.status_label.config(
-                    text=f"converting: {index}/{total} ✓ {base_name}.pdf"
+                    text=f"Converting: {index}/{total} ✓ {base_name}.pdf"
+                )
+            except RuntimeError as e:
+
+                errors.append(f"{input_path} -> {e}")
+                self.status_label.config(
+                    text=f"error: {base_name}.docx (processing...)"
                 )
             except Exception as e:
+
                 errors.append(f"{input_path} -> {e}")
                 self.status_label.config(
                     text=f"error: {base_name}.docx (processing...)"
